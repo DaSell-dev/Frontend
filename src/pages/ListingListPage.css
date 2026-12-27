@@ -5,6 +5,8 @@
 
 .filters {
   display: grid;
+  /* 칩 줄이 길어도 화면 폭을 넘지 않고 안에서 가로로 넘긴다 */
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   padding: 4px 0 14px;
 }
@@ -118,13 +120,12 @@
   text-align: center;
   color: var(--gray-600);
 }
-.list-page__more {
-  display: flex;
-  justify-content: center;
-  padding: 28px 16px 0;
-}
-.list-page__more .btn {
-  min-width: 160px;
+.scroll-trigger {
+  min-height: 1px;
+  padding: 24px 16px 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--gray-600);
 }
 
 @media (min-width: 1024px) {

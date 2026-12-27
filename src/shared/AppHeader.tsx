@@ -7,7 +7,7 @@ export function AppHeader({ hideOnMobile = false }: { hideOnMobile?: boolean }) 
   return (
     <header className={`app-header${hideOnMobile ? ' app-header--pc-only' : ''}`}>
       <Link to="/" className="app-header__logo">
-        <img src={logoUrl} alt="DaSell" height={28} />
+        <img src={logoUrl} alt="DaSell" />
       </Link>
     </header>
   )

@@ -1,7 +1,8 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { ListingSummary } from '../features/listings/types'
 import { fail, mockApi, ok, renderApp } from '../test/render'
+import { scrollToEnd } from '../test/setup'
 
 const listing = (id: number, patch: Partial<ListingSummary> = {}): ListingSummary => ({
   id,
@@ -32,7 +33,6 @@ describe('매물 목록', () => {
     expect(card).toHaveTextContent('58,000원')
     expect(card).toHaveTextContent('망원동 · 12분 전')
     expect(screen.getByRole('link', { name: /이케아 포엥 암체어/ })).toHaveTextContent('예약 중')
-    expect(screen.queryByRole('button', { name: '더 보기' })).not.toBeInTheDocument()
   })
 
   it('필터를 바꾸면 그 조건으로 다시 찾는다', async () => {
@@ -63,18 +63,23 @@ describe('매물 목록', () => {
     expect(screen.getByRole('button', { name: '10km' })).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it('더 보기는 nextCursor로 다음 페이지를 붙인다', async () => {
+  it('목록 끝까지 내리면 nextCursor로 다음 페이지를 붙이고, 마지막이면 멈춘다', async () => {
     const calls = mockApi((url) =>
       url.searchParams.get('cursor') === '21'
         ? ok({ items: [listing(20)], nextCursor: null })
         : ok({ items: [listing(22), listing(21)], nextCursor: 21 }),
     )
     renderApp('/')
-    fireEvent.click(await screen.findByRole('button', { name: '더 보기' }))
+    await screen.findByText('매물 22')
+    expect(calls).toHaveLength(1)
 
+    act(() => scrollToEnd())
     expect(await screen.findByText('매물 20')).toBeInTheDocument()
     expect(screen.getByText('매물 22')).toBeInTheDocument()
     expect(calls.at(-1)?.searchParams.get('cursor')).toBe('21')
+
+    act(() => scrollToEnd())
+    expect(calls).toHaveLength(2)
     expect(screen.queryByRole('button', { name: '더 보기' })).not.toBeInTheDocument()
   })
 

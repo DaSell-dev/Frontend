@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router'
+import { InfiniteScrollTrigger } from '../shared/InfiniteScrollTrigger'
 import { ListingCard } from '../features/listings/ListingCard'
 import { ListingFilterPanel } from '../features/listings/ListingFilterPanel'
 import { useListings } from '../features/listings/api'
@@ -45,16 +46,12 @@ export function ListingListPage() {
           )}
 
           {query.hasNextPage && (
-            <div className="list-page__more">
-              <button
-                type="button"
-                className="btn btn--line"
-                disabled={query.isFetchingNextPage}
-                onClick={() => query.fetchNextPage()}
-              >
-                {query.isFetchingNextPage ? '불러오는 중' : '더 보기'}
-              </button>
-            </div>
+            <InfiniteScrollTrigger
+              loading={query.isFetchingNextPage}
+              onReach={() => {
+                if (!query.isFetchingNextPage) query.fetchNextPage()
+              }}
+            />
           )}
         </main>
       </div>

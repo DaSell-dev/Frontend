@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  height: 52px;
+  height: 60px;
   display: flex;
   align-items: center;
   padding: 0 16px;
@@ -14,7 +14,7 @@
   align-items: center;
 }
 .app-header__logo img {
-  height: 28px;
+  height: 40px;
   width: auto;
   display: block;
 }
@@ -26,9 +26,12 @@
   .app-header,
   .app-header--pc-only {
     display: flex;
-    height: 72px;
+    height: 80px;
     /* 본문(최대 1280px)과 왼쪽 끝을 맞춘다 */
     padding: 0 max(48px, calc((100% - 1280px) / 2 + 48px));
     border-bottom: 1px solid var(--gray-100);
+  }
+  .app-header__logo img {
+    height: 48px;
   }
 }
