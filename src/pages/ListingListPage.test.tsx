@@ -83,6 +83,31 @@ describe('매물 목록', () => {
     expect(screen.queryByRole('button', { name: '더 보기' })).not.toBeInTheDocument()
   })
 
+  it('더 불러올 매물이 없는데 끝까지 내리면 토스트를 잠깐 띄운다', async () => {
+    mockApi((url) =>
+      url.searchParams.get('cursor') === '21'
+        ? ok({ items: [listing(20)], nextCursor: null })
+        : ok({ items: [listing(22), listing(21)], nextCursor: 21 }),
+    )
+    renderApp('/')
+    await screen.findByText('매물 22')
+    act(() => scrollToEnd())
+    await screen.findByText('매물 20')
+    expect(screen.queryByText('더 이상 매물 없음')).not.toBeInTheDocument()
+
+    act(() => scrollToEnd())
+    expect(screen.getByText('더 이상 매물 없음')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText('더 이상 매물 없음')).not.toBeInTheDocument(), { timeout: 3000 })
+  })
+
+  it('첫 페이지가 전부이고 내리지 않았으면 토스트를 띄우지 않는다', async () => {
+    mockApi(() => ok({ items: [listing(1)], nextCursor: null }))
+    renderApp('/')
+    await screen.findByText('매물 1')
+    act(() => scrollToEnd())
+    expect(screen.queryByText('더 이상 매물 없음')).not.toBeInTheDocument()
+  })
+
   it('동네가 없으면 동네 설정 필요를 보여 준다', async () => {
     mockApi(() => fail(400, 'U4001', '동네를 먼저 설정해 주세요.'))
     renderApp('/')

@@ -28,8 +28,8 @@ export function InfiniteScrollTrigger({ loading, onReach }: Props) {
   }, [loading])
 
   return (
-    <div ref={ref} className="scroll-trigger" aria-hidden={!loading}>
-      {loading && <p role="status">불러오는 중</p>}
+    <div ref={ref} className="scroll-trigger">
+      {loading && <p>불러오는 중</p>}
     </div>
   )
 }
