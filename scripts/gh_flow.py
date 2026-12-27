@@ -135,7 +135,7 @@ def cmd_pr(a: argparse.Namespace) -> None:
 
 def cmd_merge(a: argparse.Namespace) -> None:
     pr = json.loads(run("gh", "pr", "view", str(a.number), "--json",
-                        "baseRefName,headRefName,state,mergeable,statusCheckRollup"))
+                        "baseRefName,headRefName,state,mergeable,statusCheckRollup,files"))
     if pr["state"] != "OPEN":
         die(f"PR #{a.number}가 열려 있지 않다")
     if pr["baseRefName"] != BASE:
@@ -145,7 +145,10 @@ def cmd_merge(a: argparse.Namespace) -> None:
     checks = pr.get("statusCheckRollup") or []
     bad = [c.get("name") for c in checks
            if (c.get("conclusion") or c.get("state")) not in ("SUCCESS", "SKIPPED", "NEUTRAL")]
-    if not checks or bad:
+    # ci.yml의 paths-ignore('**.md', 'docs/**')와 같은 기준. 문서만 바뀐 PR은 CI가 안 돌아서 체크가 없다
+    files = pr.get("files") or []
+    docs_only = bool(files) and all(f["path"].endswith(".md") or f["path"].startswith("docs/") for f in files)
+    if bad or (not checks and not docs_only):
         die(f"CI가 통과하지 않았다: {bad or '체크 없음'}")
     run("gh", "pr", "merge", str(a.number), "--merge")
     run("git", "fetch", "-q", "origin", BASE)
