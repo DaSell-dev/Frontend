@@ -4,8 +4,13 @@
 - 백엔드: https://github.com/DaSell-dev/Backend (API 원본은 백엔드 Swagger와 노션 "API 설계")
 - 기획, 정책, 설계의 원본은 노션: https://app.notion.com/p/4428d842fc0e81738f87e8e16a83765b
 - 디자인 원본은 피그마 DaSell Design의 v4 줄(최종). HTML 시안은 백엔드 레포 docs/design/DaSell Design v4.html
-- 스택: React + TypeScript + Vite, React Router, TanStack Query, Vitest + Testing Library
-- 반응형: 모바일 우선. PC는 디자인 P1·P2(목록 4열 + 왼쪽 필터, 상세 2단)
+- 스택: React Native + Expo(SDK 58) 한 코드로 Android·iOS·웹. Expo Router(src/app), TypeScript, TanStack Query, Jest(jest-expo) + Testing Library (2026-12-28 Vite 웹에서 전환. 이유는 노션 기획서 8·9장)
+  - Expo는 SDK마다 API가 바뀐다. 기억으로 쓰지 말고 package.json의 expo 버전에 맞는 문서(https://docs.expo.dev/llms.txt)를 확인한다
+  - 패키지는 `npx expo install`로 넣는다 (SDK 호환 버전)
+  - 네이티브 모듈이 들어가면 Expo Go가 아니라 development build로 확인한다. ios/, android/ 폴더는 직접 만들거나 고치지 않는다
+  - 화면 파일(src/app)에는 연결만 두고, 화면 내용은 src/features의 View 컴포넌트에 둔다 (테스트는 View 단위)
+  - 끝내기 전 확인: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build:web`
+- 반응형: 모바일 우선. 1024px 이상은 디자인 P1·P2(목록 4열 + 왼쪽 필터, 상세 2단). 기준값은 src/shared/theme.ts
 - 돈은 원 단위 정수로 받고 화면에서만 `55,000원`으로 바꾼다. 계산은 서버 값을 그대로 쓴다
 - 화면 문구 규칙: 상태는 명사, 할 일은 버튼. 안심시키는 말 대신 숫자. 이모지 금지. '정산', '구매 확정', '보관 중'은 쓰지 않는다
 - 색: 대표색 바이올렛 #4B26C8(버튼·선택·안전결제), 라이브·경매 타이머는 빨강 #E5262B, 결제 기한은 탠저린 #FF632E. 어두운 화면은 경매에만
@@ -17,5 +22,5 @@
     - `python3 -I scripts/gh_flow.py merge 번호` (CI 통과한 develop 대상 PR만, Merge commit)
   - 제목과 항목은 명사형으로 짧게 쓴다
 - 이슈나 PR을 만들거나 고치면 바로 사용자에게 요약을 보고한다: 번호와 링크, 무엇을·왜, 확인한 것, 남은 것, 머지 여부
-- 비밀값은 .env.local에만 둔다 (커밋 금지)
+- 비밀값은 .env.local에만 둔다 (커밋 금지). EXPO_PUBLIC_ 값은 앱 안에 그대로 들어가므로 비밀값을 넣지 않는다 (개발용 토큰만)
 - 작업이 끝나면 ~/wiki에 저장한다 (규칙은 ~/wiki/AGENTS.md)
