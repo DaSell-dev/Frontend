@@ -1,0 +1,193 @@
+/* 모바일 우선. PC(1024px~)는 디자인 P1: 왼쪽 필터 220px + 4열 */
+.list-page {
+  padding-bottom: 32px;
+}
+
+.filters {
+  display: grid;
+  gap: 10px;
+  padding: 4px 0 14px;
+}
+.filters__label {
+  /* 모바일은 칩만 보인다. 읽기 프로그램에는 남긴다 */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.filters__options {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filters__options::-webkit-scrollbar {
+  display: none;
+}
+.filters__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 15px;
+}
+.filters__check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--brand);
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 6px 16px 12px;
+}
+.section-head h1 {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.section-head span {
+  flex: none;
+  font-size: 13px;
+  color: var(--gray-600);
+}
+
+.listing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 12px;
+  padding: 0 16px;
+}
+
+.listing-card {
+  display: block;
+  border-radius: var(--r-photo);
+}
+.listing-card__pic {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--r-photo);
+  background: var(--gray-100);
+}
+.listing-card__state {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: rgb(20 21 26 / 0.72);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+}
+.listing-card__title {
+  margin-top: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.listing-card__price {
+  margin-top: 3px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.listing-card__meta {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--gray-600);
+}
+.listing-card .badge {
+  margin-top: 6px;
+}
+
+.list-page__loading {
+  padding: 64px 16px;
+  text-align: center;
+  color: var(--gray-600);
+}
+.list-page__more {
+  display: flex;
+  justify-content: center;
+  padding: 28px 16px 0;
+}
+.list-page__more .btn {
+  min-width: 160px;
+}
+
+@media (min-width: 1024px) {
+  .list-page {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 40px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 28px 48px 48px;
+  }
+
+  .filters {
+    align-content: start;
+    gap: 24px;
+    padding: 0;
+  }
+  .filters__label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gray-600);
+  }
+  .filters__options {
+    display: grid;
+    gap: 2px;
+    padding: 0;
+    overflow: visible;
+  }
+  .filters .chip {
+    justify-content: flex-start;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    font-size: 15px;
+  }
+  .filters .chip:hover {
+    background: var(--gray-50);
+  }
+  .filters .chip[aria-pressed='true'] {
+    background: var(--gray-50);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .filters__check {
+    padding: 0;
+  }
+
+  .section-head {
+    padding: 0 0 16px;
+  }
+  .section-head h1 {
+    font-size: 22px;
+  }
+  .listing-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px 18px;
+    padding: 0;
+  }
+}

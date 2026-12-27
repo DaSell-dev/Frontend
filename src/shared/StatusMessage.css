@@ -1,0 +1,18 @@
+.status-message {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 64px 16px;
+  text-align: center;
+}
+.status-message__title {
+  font-size: 17px;
+  font-weight: 700;
+}
+.status-message__detail {
+  font-size: 15px;
+  color: var(--gray-600);
+}
+.status-message .btn {
+  margin-top: 8px;
+}
