@@ -20,3 +20,12 @@ describe('필터 ↔ 주소', () => {
     })
   })
 })
+
+describe('기본 거리 (동네 설정의 보여줄 거리)', () => {
+  it('주소에 거리가 없으면 기본 거리를 쓰고, 기본 거리와 같으면 주소에서 뺀다', () => {
+    expect(filtersFromParams({}, 5).radiusKm).toBe(5)
+    expect(filtersFromParams({ radius: '1' }, 5).radiusKm).toBe(1)
+    expect(filtersToParams({ radiusKm: 5, categoryId: null, onSaleOnly: false }, 5).radius).toBeUndefined()
+    expect(filtersToParams({ radiusKm: 3, categoryId: null, onSaleOnly: false }, 5).radius).toBe('3')
+  })
+})

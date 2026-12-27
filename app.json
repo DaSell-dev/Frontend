@@ -30,7 +30,13 @@
       "expo-router",
       "expo-status-bar",
       "expo-secure-store",
-      "expo-image"
+      "expo-image",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "동네 설정에 현재 위치 사용"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
