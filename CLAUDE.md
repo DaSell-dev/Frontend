@@ -1,0 +1,21 @@
+# DaSell Frontend
+
+- 화면과 문서의 이름은 DaSell. 패키지, 폴더처럼 코드에서 쓰는 이름만 소문자 dasell
+- 백엔드: https://github.com/DaSell-dev/Backend (API 원본은 백엔드 Swagger와 노션 "API 설계")
+- 기획, 정책, 설계의 원본은 노션: https://app.notion.com/p/4428d842fc0e81738f87e8e16a83765b
+- 디자인 원본은 피그마 DaSell Design의 v4 줄(최종). HTML 시안은 백엔드 레포 docs/design/DaSell Design v4.html
+- 스택: React + TypeScript + Vite, React Router, TanStack Query, Vitest + Testing Library
+- 반응형: 모바일 우선. PC는 디자인 P1·P2(목록 4열 + 왼쪽 필터, 상세 2단)
+- 돈은 원 단위 정수로 받고 화면에서만 `55,000원`으로 바꾼다. 계산은 서버 값을 그대로 쓴다
+- 화면 문구 규칙: 상태는 명사, 할 일은 버튼. 안심시키는 말 대신 숫자. 이모지 금지. '정산', '구매 확정', '보관 중'은 쓰지 않는다
+- 색: 대표색 바이올렛 #4B26C8(버튼·선택·안전결제), 라이브·경매 타이머는 빨강 #E5262B, 결제 기한은 탠저린 #FF632E. 어두운 화면은 경매에만
+- Git 규칙 (백엔드와 같음)
+  - main은 배포용, develop은 기능 통합. 작업은 `feat/#번호`, `fix/#번호`, `refactor/#번호`를 최신 develop에서 만든다
+  - 이슈, PR, 머지는 `scripts/gh_flow.py`로만 한다 (사용법은 백엔드 CLAUDE.md와 같음)
+    - `python3 -I scripts/gh_flow.py issue feature "제목" -s "한 줄 설명" -i "작업"...`
+    - `python3 -I scripts/gh_flow.py pr "제목" -i "작업사항"...`
+    - `python3 -I scripts/gh_flow.py merge 번호` (CI 통과한 develop 대상 PR만, Merge commit)
+  - 제목과 항목은 명사형으로 짧게 쓴다
+- 이슈나 PR을 만들거나 고치면 바로 사용자에게 요약을 보고한다: 번호와 링크, 무엇을·왜, 확인한 것, 남은 것, 머지 여부
+- 비밀값은 .env.local에만 둔다 (커밋 금지)
+- 작업이 끝나면 ~/wiki에 저장한다 (규칙은 ~/wiki/AGENTS.md)
