@@ -6,7 +6,7 @@ import type { ListingFilters, ListingSummary } from './types'
 jest.mock('../../shared/api/token', () => ({ getAccessToken: async () => null }))
 afterEach(() => jest.restoreAllMocks())
 
-const DEFAULT: ListingFilters = { radiusKm: 3, categoryId: null, onSaleOnly: false }
+const DEFAULT: ListingFilters = { radiusKm: 3, categoryId: null, onSaleOnly: false, keyword: null }
 const item = (id: number, over: Partial<ListingSummary> = {}): ListingSummary => ({
   id, title: `매물 ${id}`, price: 55000, saleType: 'FIXED', status: 'ON_SALE', regionName: '망원동',
   createdAt: new Date(Date.now() - 12 * 60_000).toISOString(), ...over,
@@ -36,7 +36,7 @@ describe('매물 목록', () => {
     const calls = mockApi(() => ok({ items: [], nextCursor: null }))
     const onChange = jest.fn()
     await renderWithQuery(
-      <ListingListView filters={{ radiusKm: 5, categoryId: 2, onSaleOnly: true }} onChangeFilters={onChange} onOpen={jest.fn()} />,
+      <ListingListView filters={{ radiusKm: 5, categoryId: 2, onSaleOnly: true, keyword: null }} onChangeFilters={onChange} onOpen={jest.fn()} />,
     )
     await screen.findByText('매물 없음')
     expect(calls[0].pathname).toBe('/api/v1/listings')
@@ -44,11 +44,11 @@ describe('매물 목록', () => {
     expect(screen.getByText('내 동네 5km 안 · 생활가전')).toBeOnTheScreen()
 
     await fireEvent.press(screen.getByText('10km'))
-    expect(onChange).toHaveBeenLastCalledWith({ radiusKm: 10, categoryId: 2, onSaleOnly: true })
+    expect(onChange).toHaveBeenLastCalledWith({ radiusKm: 10, categoryId: 2, onSaleOnly: true, keyword: null })
     await fireEvent.press(screen.getByText('판매 중만'))
-    expect(onChange).toHaveBeenLastCalledWith({ radiusKm: 5, categoryId: 2, onSaleOnly: false })
+    expect(onChange).toHaveBeenLastCalledWith({ radiusKm: 5, categoryId: 2, onSaleOnly: false, keyword: null })
     await fireEvent.press(screen.getByText('도서'))
-    expect(onChange).toHaveBeenLastCalledWith({ radiusKm: 5, categoryId: 5, onSaleOnly: true })
+    expect(onChange).toHaveBeenLastCalledWith({ radiusKm: 5, categoryId: 5, onSaleOnly: true, keyword: null })
   })
 
   it('끝에 닿으면 nextCursor로 다음 페이지를 붙이고, 마지막이면 더 부르지 않는다', async () => {
@@ -99,5 +99,41 @@ describe('매물 목록', () => {
     await renderWithQuery(<ListingListView filters={DEFAULT} onChangeFilters={jest.fn()} onOpen={jest.fn()} />)
     await fireEvent.press(await screen.findByText('다시 불러오기'))
     await waitFor(() => expect(screen.getByText('매물 3')).toBeOnTheScreen())
+  })
+  it('검색창에 쓰고 검색을 누르면 공백을 뺀 검색어를 알린다. 쓰는 중에는 찾지 않는다', async () => {
+    const calls = mockApi(() => ok({ items: [item(1)], nextCursor: null }))
+    const onChange = jest.fn()
+    await renderWithQuery(<ListingListView filters={DEFAULT} onChangeFilters={onChange} onOpen={jest.fn()} />)
+    await screen.findByText('매물 1')
+
+    const input = screen.getByLabelText('매물 검색')
+    await fireEvent.changeText(input, '  키보드 ')
+    expect(onChange).not.toHaveBeenCalled()
+    expect(calls).toHaveLength(1)
+    await fireEvent(input, 'submitEditing')
+    expect(onChange).toHaveBeenLastCalledWith({ ...DEFAULT, keyword: '키보드' })
+  })
+
+  it('검색어를 keyword로 보내고, 제목에 검색어를, 결과가 없으면 검색 결과 없음을 보여 준다', async () => {
+    const calls = mockApi(() => ok({ items: [], nextCursor: null }))
+    await renderWithQuery(
+      <ListingListView filters={{ ...DEFAULT, keyword: '아이패드 미니' }} onChangeFilters={jest.fn()} onOpen={jest.fn()} />,
+    )
+    expect(await screen.findByText('검색 결과 없음')).toBeOnTheScreen()
+    expect(calls[0].query).toEqual({ radiusKm: '3', keyword: '아이패드 미니', size: '20' })
+    expect(screen.getByText('‘아이패드 미니’ 검색 · 3km 안')).toBeOnTheScreen()
+    expect(screen.getByLabelText('매물 검색').props.value).toBe('아이패드 미니')
+  })
+
+  it('지우기 버튼은 검색어를 비우고 전체 목록으로 돌린다', async () => {
+    mockApi(() => ok({ items: [item(1)], nextCursor: null }))
+    const onChange = jest.fn()
+    await renderWithQuery(
+      <ListingListView filters={{ ...DEFAULT, keyword: '키보드' }} onChangeFilters={onChange} onOpen={jest.fn()} />,
+    )
+    await screen.findByText('매물 1')
+    await fireEvent.press(screen.getByLabelText('검색어 지우기'))
+    expect(onChange).toHaveBeenLastCalledWith({ ...DEFAULT, keyword: null })
+    expect(screen.getByLabelText('매물 검색').props.value).toBe('')
   })
 })

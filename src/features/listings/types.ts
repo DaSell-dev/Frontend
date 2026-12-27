@@ -31,4 +31,6 @@ export interface ListingFilters {
   radiusKm: number
   categoryId: number | null
   onSaleOnly: boolean
+  /** 검색어. 앞뒤 공백을 뺀 값, 없으면 null */
+  keyword: string | null
 }

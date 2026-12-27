@@ -9,6 +9,7 @@ import { useListings } from './api'
 import { categoryName } from './categories'
 import { ListingCard } from './ListingCard'
 import { MobileFilters, SideFilters } from './ListingFilters'
+import { SearchBar } from './SearchBar'
 import type { ListingFilters } from './types'
 
 type Props = {
@@ -38,8 +39,9 @@ export function ListingListView({ filters, onChangeFilters, onOpen }: Props) {
 
   const heading = (
     <View style={[s.head, wide && { paddingHorizontal: 0, paddingTop: 0, paddingBottom: 16 }]}>
-      <Text style={[s.h1, wide && { fontSize: 22 }]} accessibilityRole="header">
-        내 동네 {filters.radiusKm}km 안{category ? ` · ${category}` : ''}
+      <Text style={[s.h1, wide && { fontSize: 22 }]} accessibilityRole="header" numberOfLines={1}>
+        {filters.keyword ? `‘${filters.keyword}’ 검색 · ${filters.radiusKm}km 안` : `내 동네 ${filters.radiusKm}km 안`}
+        {category ? ` · ${category}` : ''}
       </Text>
       <Text style={s.sort}>최신순</Text>
     </View>
@@ -52,18 +54,25 @@ export function ListingListView({ filters, onChangeFilters, onOpen }: Props) {
   ) : query.isError ? (
     <ErrorMessage error={query.error} onRetry={() => query.refetch()} />
   ) : items.length === 0 ? (
-    <EmptyMessage title="매물 없음" />
+    <EmptyMessage title={filters.keyword ? '검색 결과 없음' : '매물 없음'} />
   ) : null
+
+  const search = (isWide: boolean) => (
+    <SearchBar keyword={filters.keyword} onSubmit={(keyword) => onChangeFilters({ ...filters, keyword })} wide={isWide} />
+  )
 
   const cols = wide ? 4 : 2
   return (
     <View style={[s.screen, { paddingTop: wide ? 0 : insets.top }]}>
       {wide ? (
-        <PcTopBar />
+        <PcTopBar>{search(true)}</PcTopBar>
       ) : (
-        <View style={s.appbar}>
-          <Logo height={30} />
-        </View>
+        <>
+          <View style={s.appbar}>
+            <Logo height={30} />
+          </View>
+          {search(false)}
+        </>
       )}
       <View style={[s.body, wide && s.bodyWide]}>
         {wide && <SideFilters filters={filters} onChange={onChangeFilters} />}
@@ -109,7 +118,7 @@ const s = StyleSheet.create({
   body: { flex: 1 },
   bodyWide: { flexDirection: 'row', gap: 40, width: '100%', maxWidth: CONTENT_MAX, alignSelf: 'center', paddingHorizontal: 48, paddingTop: 28 },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 16, paddingTop: 6, paddingBottom: 12 },
-  h1: { fontSize: 18, fontWeight: '800', color: color.ink, letterSpacing: -0.3 },
+  h1: { flexShrink: 1, fontSize: 18, fontWeight: '800', color: color.ink, letterSpacing: -0.3 },
   sort: { fontSize: 13, color: color.gray600 },
   loading: { paddingVertical: 64, alignItems: 'center' },
   end: { textAlign: 'center', color: color.gray400, fontSize: 13, marginTop: 8 },
