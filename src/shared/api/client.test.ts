@@ -1,4 +1,4 @@
-import { ApiError, apiGet, buildUrl } from './client'
+import { ApiError, apiGet, apiSend, buildUrl } from './client'
 
 jest.mock('./token', () => ({ getAccessToken: jest.fn(async () => 'tok') }))
 
@@ -32,5 +32,22 @@ describe('apiGet', () => {
     const err = (await apiGet('/listings').catch((e: unknown) => e)) as ApiError
     expect(err).toBeInstanceOf(ApiError)
     expect(err.status).toBe(0)
+  })
+})
+
+describe('apiSend', () => {
+  it('메서드, JSON 본문, 토큰을 붙여 보내고 data를 돌려준다', async () => {
+    const spy = mockFetch(200, { data: { regionName: '망원동' }, error: null })
+    await expect(apiSend('PUT', '/users/me/region', { regionName: '망원동', lat: 37.55, lng: 126.9 })).resolves.toEqual({ regionName: '망원동' })
+    const [url, init] = spy.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('http://localhost:8080/api/v1/users/me/region')
+    expect(init.method).toBe('PUT')
+    expect(JSON.parse(init.body as string)).toEqual({ regionName: '망원동', lat: 37.55, lng: 126.9 })
+    expect(init.headers).toMatchObject({ 'Content-Type': 'application/json', Authorization: 'Bearer tok' })
+  })
+
+  it('검증 오류도 ApiError', async () => {
+    mockFetch(400, { data: null, error: { code: 'C4001', message: 'regionName: 공백일 수 없습니다' } })
+    await expect(apiSend('PUT', '/users/me/region', {})).rejects.toMatchObject({ status: 400, code: 'C4001' })
   })
 })

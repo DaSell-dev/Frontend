@@ -32,13 +32,24 @@ export function buildUrl(path: string, params: Params = {}): string {
 }
 
 export async function apiGet<T>(path: string, params: Params = {}, signal?: AbortSignal): Promise<T> {
-  const headers: Record<string, string> = { Accept: 'application/json' }
+  return request<T>(buildUrl(path, params), { method: 'GET' }, signal)
+}
+
+/** 본문이 있는 요청 (PUT, POST, PATCH). 본문은 JSON */
+export async function apiSend<T>(method: 'POST' | 'PUT' | 'PATCH', path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  return request<T>(buildUrl(path), { method, body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } }, signal)
+}
+
+type Init = { method: string; body?: string; headers?: Record<string, string> }
+
+async function request<T>(url: string, init: Init, signal?: AbortSignal): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json', ...init.headers }
   const token = await getAccessToken()
   if (token) headers.Authorization = `Bearer ${token}`
 
   let res: Response
   try {
-    res = await fetch(buildUrl(path, params), { headers, signal })
+    res = await fetch(url, { ...init, headers, signal })
   } catch (e) {
     if (signal?.aborted) throw e
     throw new ApiError(0, null, '서버 연결 실패')

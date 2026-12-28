@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { ActivityIndicator, FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { ApiError } from '../../shared/api/client'
+import { Icon } from '../../shared/Icon'
 import { Logo } from '../../shared/Logo'
 import { PcTopBar } from '../../shared/PcTopBar'
 import { EmptyMessage, ErrorMessage } from '../../shared/StatusMessage'
-import { color, CONTENT_MAX, WIDE_MIN } from '../../shared/theme'
+import { color, CONTENT_MAX, radius, WIDE_MIN } from '../../shared/theme'
 import { useListings } from './api'
 import { categoryName } from './categories'
 import { ListingCard } from './ListingCard'
@@ -16,12 +18,14 @@ type Props = {
   filters: ListingFilters
   onChangeFilters: (next: ListingFilters) => void
   onOpen: (id: number) => void
+  /** 동네 설정 화면으로 */
+  onSetRegion: () => void
   /** 검색창 디바운스(ms). 기본값은 SearchBar의 SEARCH_DEBOUNCE_MS. 측정 테스트에서만 바꾼다 */
   searchDebounceMs?: number
 }
 
 /** 매물 목록. 폰은 2열 + 위쪽 필터(v4 1 홈), 넓은 화면은 4열 + 왼쪽 필터(v4 P1) */
-export function ListingListView({ filters, onChangeFilters, onOpen, searchDebounceMs }: Props) {
+export function ListingListView({ filters, onChangeFilters, onOpen, onSetRegion, searchDebounceMs }: Props) {
   const { width } = useWindowDimensions()
   const wide = width >= WIDE_MIN
   const insets = useSafeAreaInsets()
@@ -54,7 +58,13 @@ export function ListingListView({ filters, onChangeFilters, onOpen, searchDeboun
       <ActivityIndicator color={color.brand} />
     </View>
   ) : query.isError ? (
-    <ErrorMessage error={query.error} onRetry={() => query.refetch()} />
+    <ErrorMessage error={query.error} onRetry={() => query.refetch()}>
+      {query.error instanceof ApiError && query.error.code === 'U4001' && (
+        <Pressable onPress={onSetRegion} accessibilityRole="button" style={s.primary}>
+          <Text style={s.primaryText}>동네 설정</Text>
+        </Pressable>
+      )}
+    </ErrorMessage>
   ) : items.length === 0 ? (
     <EmptyMessage title={filters.q ? '검색 결과 없음' : '매물 없음'} />
   ) : null
@@ -72,11 +82,15 @@ export function ListingListView({ filters, onChangeFilters, onOpen, searchDeboun
   return (
     <View style={[s.screen, { paddingTop: wide ? 0 : insets.top }]}>
       {wide ? (
-        <PcTopBar>{search}</PcTopBar>
+        <PcTopBar>
+          {search}
+          <RegionButton onPress={onSetRegion} />
+        </PcTopBar>
       ) : (
         <>
           <View style={s.appbar}>
             <Logo height={30} />
+            <RegionButton onPress={onSetRegion} />
           </View>
           {search}
         </>
@@ -119,9 +133,22 @@ export function ListingListView({ filters, onChangeFilters, onOpen, searchDeboun
   )
 }
 
+function RegionButton({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" hitSlop={6} style={s.region}>
+      <Icon name="pin" size={18} color={color.gray600} />
+      <Text style={s.regionText}>동네 설정</Text>
+    </Pressable>
+  )
+}
+
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.bg },
-  appbar: { height: 52, justifyContent: 'center', paddingHorizontal: 16 },
+  appbar: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
+  region: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 36, paddingHorizontal: 8, marginLeft: 'auto' },
+  regionText: { fontSize: 14, fontWeight: '600', color: color.gray600 },
+  primary: { marginTop: 8, height: 44, paddingHorizontal: 18, borderRadius: radius.btn, backgroundColor: color.brand, justifyContent: 'center' },
+  primaryText: { fontSize: 15, fontWeight: '700', color: color.bg },
   body: { flex: 1 },
   bodyWide: { flexDirection: 'row', gap: 40, width: '100%', maxWidth: CONTENT_MAX, alignSelf: 'center', paddingHorizontal: 48, paddingTop: 28 },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 16, paddingTop: 6, paddingBottom: 12 },

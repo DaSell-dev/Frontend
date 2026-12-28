@@ -43,7 +43,7 @@ const DELAYS = [0, 150, SEARCH_DEBOUNCE_MS, 500]
 
 function Harness({ debounceMs }: { debounceMs: number }) {
   const [filters, setFilters] = useState(START)
-  return <ListingListView filters={filters} onChangeFilters={setFilters} onOpen={() => {}} searchDebounceMs={debounceMs} />
+  return <ListingListView filters={filters} onChangeFilters={setFilters} onOpen={() => {}} onSetRegion={() => {}} searchDebounceMs={debounceMs} />
 }
 
 type Result = { requests: number; qs: (string | undefined)[]; lastInputToRequestMs: number | null }
