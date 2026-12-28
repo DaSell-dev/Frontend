@@ -11,6 +11,7 @@ import { useListings } from './api'
 import { categoryName } from './categories'
 import { ListingCard } from './ListingCard'
 import { MobileFilters, SideFilters } from './ListingFilters'
+import { SearchBar } from './SearchBar'
 import type { ListingFilters } from './types'
 
 type Props = {
@@ -19,10 +20,12 @@ type Props = {
   onOpen: (id: number) => void
   /** 동네 설정 화면으로 */
   onSetRegion: () => void
+  /** 검색창 디바운스(ms). 기본값은 SearchBar의 SEARCH_DEBOUNCE_MS. 측정 테스트에서만 바꾼다 */
+  searchDebounceMs?: number
 }
 
 /** 매물 목록. 폰은 2열 + 위쪽 필터(v4 1 홈), 넓은 화면은 4열 + 왼쪽 필터(v4 P1) */
-export function ListingListView({ filters, onChangeFilters, onOpen, onSetRegion }: Props) {
+export function ListingListView({ filters, onChangeFilters, onOpen, onSetRegion, searchDebounceMs }: Props) {
   const { width } = useWindowDimensions()
   const wide = width >= WIDE_MIN
   const insets = useSafeAreaInsets()
@@ -42,8 +45,9 @@ export function ListingListView({ filters, onChangeFilters, onOpen, onSetRegion 
 
   const heading = (
     <View style={[s.head, wide && { paddingHorizontal: 0, paddingTop: 0, paddingBottom: 16 }]}>
-      <Text style={[s.h1, wide && { fontSize: 22 }]} accessibilityRole="header">
-        내 동네 {filters.radiusKm}km 안{category ? ` · ${category}` : ''}
+      <Text style={[s.h1, wide && { fontSize: 22 }]} accessibilityRole="header" numberOfLines={1}>
+        {filters.q ? `“${filters.q}” 검색 결과 · ${filters.radiusKm}km 안` : `내 동네 ${filters.radiusKm}km 안`}
+        {category ? ` · ${category}` : ''}
       </Text>
       <Text style={s.sort}>최신순</Text>
     </View>
@@ -62,21 +66,34 @@ export function ListingListView({ filters, onChangeFilters, onOpen, onSetRegion 
       )}
     </ErrorMessage>
   ) : items.length === 0 ? (
-    <EmptyMessage title="매물 없음" />
+    <EmptyMessage title={filters.q ? '검색 결과 없음' : '매물 없음'} />
   ) : null
+
+  const search = (
+    <SearchBar
+      value={filters.q}
+      onChange={(q) => onChangeFilters({ ...filters, q })}
+      wide={wide}
+      debounceMs={searchDebounceMs}
+    />
+  )
 
   const cols = wide ? 4 : 2
   return (
     <View style={[s.screen, { paddingTop: wide ? 0 : insets.top }]}>
       {wide ? (
         <PcTopBar>
+          {search}
           <RegionButton onPress={onSetRegion} />
         </PcTopBar>
       ) : (
-        <View style={s.appbar}>
-          <Logo height={30} />
-          <RegionButton onPress={onSetRegion} />
-        </View>
+        <>
+          <View style={s.appbar}>
+            <Logo height={30} />
+            <RegionButton onPress={onSetRegion} />
+          </View>
+          {search}
+        </>
       )}
       <View style={[s.body, wide && s.bodyWide]}>
         {wide && <SideFilters filters={filters} onChange={onChangeFilters} />}
@@ -135,7 +152,7 @@ const s = StyleSheet.create({
   body: { flex: 1 },
   bodyWide: { flexDirection: 'row', gap: 40, width: '100%', maxWidth: CONTENT_MAX, alignSelf: 'center', paddingHorizontal: 48, paddingTop: 28 },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 16, paddingTop: 6, paddingBottom: 12 },
-  h1: { fontSize: 18, fontWeight: '800', color: color.ink, letterSpacing: -0.3 },
+  h1: { flexShrink: 1, marginRight: 12, fontSize: 18, fontWeight: '800', color: color.ink, letterSpacing: -0.3 },
   sort: { fontSize: 13, color: color.gray600 },
   loading: { paddingVertical: 64, alignItems: 'center' },
   end: { textAlign: 'center', color: color.gray400, fontSize: 13, marginTop: 8 },
