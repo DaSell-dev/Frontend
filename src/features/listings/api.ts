@@ -11,6 +11,7 @@ export function fetchListings(filters: ListingFilters, cursor: number | undefine
       radiusKm: filters.radiusKm,
       categoryId: filters.categoryId,
       onSaleOnly: filters.onSaleOnly || undefined,
+      q: filters.q ?? undefined,
       cursor,
       size: PAGE_SIZE,
     },

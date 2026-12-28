@@ -34,6 +34,13 @@ const ICONS = {
       <Circle cx="18" cy="12" r="1.4" fill={c} />
     </>
   ),
+  search: (c: string) => (
+    <>
+      <Circle cx="11" cy="11" r="6.5" stroke={c} {...S} />
+      <Path d="M16 16l4 4" stroke={c} {...S} />
+    </>
+  ),
+  close: (c: string) => <Path d="M7 7l10 10M17 7L7 17" stroke={c} {...S} />,
   check: (c: string) => <Path d="M6 12.5l4 4 8-9" stroke={c} {...S} strokeWidth={2.2} />,
 } as const
 
